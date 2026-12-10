@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic appointments | Synthetic data demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172c35;
+      --muted: #49616a;
+      --accent: #176346;
+      --surface: #fff;
+      --line: #d9e4de;
+      --field: #eff6f1;
+      --track: #dcece1;
+      --bar: #247e56;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: #f5f7f5;
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .container { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+    .masthead { background: #102f32; color: #fff; padding: 2.75rem 0 2.5rem; }
+    .data-label { margin: 0 0 .65rem; color: #a5e0c6; font-weight: 700; }
+
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.15rem, 5vw, 3.55rem); line-height: 1.05; letter-spacing: -.045em; }
+    .intro { margin-top: .8rem; color: #e5f0ea; }
+
+    main { padding-block: 1.5rem 3rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; margin: 0 0 1.1rem; }
+    .stats > div { padding: 1.05rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; }
+    .stats dt { font-size: .9rem; font-weight: 650; color: var(--muted); }
+    .stats dd { margin: .15rem 0; font-size: clamp(1.55rem, 5vw, 2.25rem); line-height: 1.1; font-weight: 730; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .stats .stat-qualifier { margin-top: .38rem; font-size: .8rem; line-height: 1.3; font-weight: 400; color: var(--muted); letter-spacing: normal; }
+
+    .panel { margin-top: 1rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
+    .panel h2 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.022em; }
+    .panel p { margin-top: .32rem; color: var(--muted); font-size: .88rem; }
+    .panel-heading { display: flex; gap: .9rem; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+
+    .control { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+    label { font-size: .89rem; font-weight: 650; }
+    select { max-width: 100%; min-height: 2.55rem; padding: .38rem .75rem; font: inherit; font-size: .89rem; color: var(--ink); border: 1px solid #86a397; border-radius: .45rem; background: var(--surface); }
+    :focus-visible { outline: 2px solid #176346; outline-offset: 3px; }
+
+    .table-scroll { overflow-x: auto; margin-top: .95rem; border: 1px solid var(--line); border-radius: .55rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: .65rem .85rem; white-space: nowrap; text-align: right; }
+    th:first-child { text-align: left; }
+    thead th { background: var(--field); }
+    tbody tr + tr { border-top: 1px solid var(--line); }
+    tbody th { font-weight: 590; }
+    td { font-variant-numeric: tabular-nums; }
+
+    .volume { display: flex; align-items: center; justify-content: end; gap: .6rem; }
+    .volume span:last-child { min-width: 3em; }
+    .bar { flex: 1; min-width: 1.5rem; max-width: 8rem; height: .45rem; background: var(--track); border-radius: 1rem; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--bar); border-radius: inherit; }
+    .rate { color: var(--accent); font-weight: 650; }
+    .method-note { margin-top: 1.13rem; padding: .15rem .1rem; color: var(--muted); font-size: .85rem; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+    @media (max-width: 39rem) {
+      .container { width: calc(100% - 1.5rem); }
+      .masthead { padding-block: 1.8rem; }
+      main { padding-top: .85rem; }
+      .stats { gap: .4rem; }
+      .stats > div { padding: .65rem .52rem; }
+      .stats dt { font-size: .76rem; }
+      .stats .stat-qualifier { font-size: .69rem; }
+      .panel { padding: .9rem; }
+      th, td { padding-inline: .55rem; }
+      .volume { gap: .35rem; }
+      .bar { max-width: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container">
+      <p class="data-label">Synthetic data demo</p>
+      <h1>Clinic appointments</h1>
+      <p class="intro">Explore appointment volume and missed visits in a simulated outpatient scheduling dataset.</p>
+    </div>
+  </header>
+  <main class="container">
+    <dl class="stats" aria-label="All appointments summary">
+      <div><dt>Appointments</dt><dd>$appointment_count</dd><dd class="stat-qualifier">All outcomes</dd></div>
+      <div><dt>No-show rate</dt><dd>$no_show_rate</dd><dd class="stat-qualifier">$no_show_count of $eligible_count eligible</dd></div>
+      <div><dt>Cancelled</dt><dd>$cancelled_count</dd><dd class="stat-qualifier">Excluded from the rate</dd></div>
+    </dl>
+
+    <section class="panel" aria-labelledby="monthly-title">
+      <div class="panel-heading">
+        <div><h2 id="monthly-title">Monthly activity</h2><p>Appointment counts and no-show rates by clinic.</p></div>
+        <div class="control" id="clinic-control" hidden>
+          <label for="clinic-filter">Clinic</label>
+          <select id="clinic-filter">$clinic_options</select>
+        </div>
+      </div>
+      <p class="sr-only" id="clinic-status" role="status"></p>
+      $clinic_views
+    </section>
+
+    <section class="panel" aria-labelledby="lead-time-title">
+      <h2 id="lead-time-title">Booking lead time</h2>
+      <p>Days between booking and the scheduled visit.</p>
+      $lead_time_table
+    </section>
+
+    <section class="panel" aria-labelledby="specialty-title">
+      <h2 id="specialty-title">Specialty</h2>
+      $specialty_table
+    </section>
+
+    <p class="method-note">No-show rate equals missed appointments divided by attended and missed appointments. Cancelled appointments count toward volume. A dash indicates zero eligible appointments.</p>
+  </main>
+  <script>
+    const control = document.getElementById('clinic-control');
+    const filter = document.getElementById('clinic-filter');
+    const status = document.getElementById('clinic-status');
+    const clinicViews = document.querySelectorAll('.clinic-view');
+
+    if (clinicViews.length > 1) {
+      filter.addEventListener('change', () => {
+        clinicViews.forEach((view) => { view.hidden = view.id !== filter.value; });
+        status.textContent = 'Showing ' + filter.selectedOptions[0].textContent + '.';
+      });
+      control.hidden = false;
+    }
+  </script>
+</body>
+</html>

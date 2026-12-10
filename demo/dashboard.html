@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic appointments | Synthetic data demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172c35;
+      --muted: #49616a;
+      --accent: #176346;
+      --surface: #fff;
+      --line: #d9e4de;
+      --field: #eff6f1;
+      --track: #dcece1;
+      --bar: #247e56;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: #f5f7f5;
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .container { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+    .masthead { background: #102f32; color: #fff; padding: 2.75rem 0 2.5rem; }
+    .data-label { margin: 0 0 .65rem; color: #a5e0c6; font-weight: 700; }
+
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.15rem, 5vw, 3.55rem); line-height: 1.05; letter-spacing: -.045em; }
+    .intro { margin-top: .8rem; color: #e5f0ea; }
+
+    main { padding-block: 1.5rem 3rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; margin: 0 0 1.1rem; }
+    .stats > div { padding: 1.05rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; }
+    .stats dt { font-size: .9rem; font-weight: 650; color: var(--muted); }
+    .stats dd { margin: .15rem 0; font-size: clamp(1.55rem, 5vw, 2.25rem); line-height: 1.1; font-weight: 730; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .stats .stat-qualifier { margin-top: .38rem; font-size: .8rem; line-height: 1.3; font-weight: 400; color: var(--muted); letter-spacing: normal; }
+
+    .panel { margin-top: 1rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
+    .panel h2 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.022em; }
+    .panel p { margin-top: .32rem; color: var(--muted); font-size: .88rem; }
+    .panel-heading { display: flex; gap: .9rem; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+
+    .control { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+    label { font-size: .89rem; font-weight: 650; }
+    select { max-width: 100%; min-height: 2.55rem; padding: .38rem .75rem; font: inherit; font-size: .89rem; color: var(--ink); border: 1px solid #86a397; border-radius: .45rem; background: var(--surface); }
+    :focus-visible { outline: 2px solid #176346; outline-offset: 3px; }
+
+    .table-scroll { overflow-x: auto; margin-top: .95rem; border: 1px solid var(--line); border-radius: .55rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: .65rem .85rem; white-space: nowrap; text-align: right; }
+    th:first-child { text-align: left; }
+    thead th { background: var(--field); }
+    tbody tr + tr { border-top: 1px solid var(--line); }
+    tbody th { font-weight: 590; }
+    td { font-variant-numeric: tabular-nums; }
+
+    .volume { display: flex; align-items: center; justify-content: end; gap: .6rem; }
+    .volume span:last-child { min-width: 3em; }
+    .bar { flex: 1; min-width: 1.5rem; max-width: 8rem; height: .45rem; background: var(--track); border-radius: 1rem; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--bar); border-radius: inherit; }
+    .rate { color: var(--accent); font-weight: 650; }
+    .method-note { margin-top: 1.13rem; padding: .15rem .1rem; color: var(--muted); font-size: .85rem; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+    @media (max-width: 39rem) {
+      .container { width: calc(100% - 1.5rem); }
+      .masthead { padding-block: 1.8rem; }
+      main { padding-top: .85rem; }
+      .stats { gap: .4rem; }
+      .stats > div { padding: .65rem .52rem; }
+      .stats dt { font-size: .76rem; }
+      .stats .stat-qualifier { font-size: .69rem; }
+      .panel { padding: .9rem; }
+      th, td { padding-inline: .55rem; }
+      .volume { gap: .35rem; }
+      .bar { max-width: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container">
+      <p class="data-label">Synthetic data demo</p>
+      <h1>Clinic appointments</h1>
+      <p class="intro">Explore appointment volume and missed visits in a simulated outpatient scheduling dataset.</p>
+    </div>
+  </header>
+  <main class="container">
+    <dl class="stats" aria-label="All appointments summary">
+      <div><dt>Appointments</dt><dd>2,196</dd><dd class="stat-qualifier">All outcomes</dd></div>
+      <div><dt>No-show rate</dt><dd>14.5%</dd><dd class="stat-qualifier">293 of 2,015 eligible</dd></div>
+      <div><dt>Cancelled</dt><dd>181</dd><dd class="stat-qualifier">Excluded from the rate</dd></div>
+    </dl>
+
+    <section class="panel" aria-labelledby="monthly-title">
+      <div class="panel-heading">
+        <div><h2 id="monthly-title">Monthly activity</h2><p>Appointment counts and no-show rates by clinic.</p></div>
+        <div class="control" id="clinic-control" hidden>
+          <label for="clinic-filter">Clinic</label>
+          <select id="clinic-filter"><option value="clinic-0">All clinics</option>
+<option value="clinic-1">Central</option>
+<option value="clinic-2">North</option>
+<option value="clinic-3">South</option></select>
+        </div>
+      </div>
+      <p class="sr-only" id="clinic-status" role="status"></p>
+      <section id="clinic-0" class="clinic-view" aria-label="All clinics"><div class="table-scroll" tabindex="0" role="region" aria-label="Month appointment counts">
+      <table><thead><tr><th scope="col">Month</th><th scope="col">Appointments</th>
+        <th scope="col">No-show rate</th><th scope="col">No-shows</th><th scope="col">Eligible</th>
+        <th scope="col">Cancelled</th></tr></thead><tbody><tr>
+                <th scope="row">Jan 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>226</span></div></td>
+                <td class="rate">13.7%</td>
+                <td>29</td><td>212</td><td>14</td>
+            </tr><tr>
+                <th scope="row">Feb 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:97.79%"></i></span><span>221</span></div></td>
+                <td class="rate">13.9%</td>
+                <td>28</td><td>201</td><td>20</td>
+            </tr><tr>
+                <th scope="row">Mar 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:85.84%"></i></span><span>194</span></div></td>
+                <td class="rate">13.7%</td>
+                <td>25</td><td>183</td><td>11</td>
+            </tr><tr>
+                <th scope="row">Apr 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:80.53%"></i></span><span>182</span></div></td>
+                <td class="rate">13.9%</td>
+                <td>23</td><td>165</td><td>17</td>
+            </tr><tr>
+                <th scope="row">May 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:82.74%"></i></span><span>187</span></div></td>
+                <td class="rate">16.0%</td>
+                <td>28</td><td>175</td><td>12</td>
+            </tr><tr>
+                <th scope="row">Jun 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:71.68%"></i></span><span>162</span></div></td>
+                <td class="rate">10.7%</td>
+                <td>16</td><td>150</td><td>12</td>
+            </tr><tr>
+                <th scope="row">Jul 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:62.39%"></i></span><span>141</span></div></td>
+                <td class="rate">18.6%</td>
+                <td>24</td><td>129</td><td>12</td>
+            </tr><tr>
+                <th scope="row">Aug 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:61.95%"></i></span><span>140</span></div></td>
+                <td class="rate">13.6%</td>
+                <td>17</td><td>125</td><td>15</td>
+            </tr><tr>
+                <th scope="row">Sep 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:78.76%"></i></span><span>178</span></div></td>
+                <td class="rate">18.8%</td>
+                <td>30</td><td>160</td><td>18</td>
+            </tr><tr>
+                <th scope="row">Oct 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:91.59%"></i></span><span>207</span></div></td>
+                <td class="rate">13.4%</td>
+                <td>26</td><td>194</td><td>13</td>
+            </tr><tr>
+                <th scope="row">Nov 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:76.99%"></i></span><span>174</span></div></td>
+                <td class="rate">14.1%</td>
+                <td>22</td><td>156</td><td>18</td>
+            </tr><tr>
+                <th scope="row">Dec 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:81.42%"></i></span><span>184</span></div></td>
+                <td class="rate">15.2%</td>
+                <td>25</td><td>165</td><td>19</td>
+            </tr></tbody></table>
+    </div></section>
+<section id="clinic-1" class="clinic-view" aria-label="Central" hidden><div class="table-scroll" tabindex="0" role="region" aria-label="Month appointment counts">
+      <table><thead><tr><th scope="col">Month</th><th scope="col">Appointments</th>
+        <th scope="col">No-show rate</th><th scope="col">No-shows</th><th scope="col">Eligible</th>
+        <th scope="col">Cancelled</th></tr></thead><tbody><tr>
+                <th scope="row">Jan 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:93.04%"></i></span><span>107</span></div></td>
+                <td class="rate">11.7%</td>
+                <td>12</td><td>103</td><td>4</td>
+            </tr><tr>
+                <th scope="row">Feb 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:90.43%"></i></span><span>104</span></div></td>
+                <td class="rate">15.3%</td>
+                <td>15</td><td>98</td><td>6</td>
+            </tr><tr>
+                <th scope="row">Mar 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:83.48%"></i></span><span>96</span></div></td>
+                <td class="rate">8.7%</td>
+                <td>8</td><td>92</td><td>4</td>
+            </tr><tr>
+                <th scope="row">Apr 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:83.48%"></i></span><span>96</span></div></td>
+                <td class="rate">14.9%</td>
+                <td>13</td><td>87</td><td>9</td>
+            </tr><tr>
+                <th scope="row">May 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:90.43%"></i></span><span>104</span></div></td>
+                <td class="rate">11.0%</td>
+                <td>11</td><td>100</td><td>4</td>
+            </tr><tr>
+                <th scope="row">Jun 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:66.96%"></i></span><span>77</span></div></td>
+                <td class="rate">8.5%</td>
+                <td>6</td><td>71</td><td>6</td>
+            </tr><tr>
+                <th scope="row">Jul 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:61.74%"></i></span><span>71</span></div></td>
+                <td class="rate">22.4%</td>
+                <td>15</td><td>67</td><td>4</td>
+            </tr><tr>
+                <th scope="row">Aug 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:69.57%"></i></span><span>80</span></div></td>
+                <td class="rate">10.0%</td>
+                <td>7</td><td>70</td><td>10</td>
+            </tr><tr>
+                <th scope="row">Sep 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:69.57%"></i></span><span>80</span></div></td>
+                <td class="rate">18.3%</td>
+                <td>13</td><td>71</td><td>9</td>
+            </tr><tr>
+                <th scope="row">Oct 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>115</span></div></td>
+                <td class="rate">6.6%</td>
+                <td>7</td><td>106</td><td>9</td>
+            </tr><tr>
+                <th scope="row">Nov 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:70.43%"></i></span><span>81</span></div></td>
+                <td class="rate">15.1%</td>
+                <td>11</td><td>73</td><td>8</td>
+            </tr><tr>
+                <th scope="row">Dec 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:65.22%"></i></span><span>75</span></div></td>
+                <td class="rate">16.4%</td>
+                <td>12</td><td>73</td><td>2</td>
+            </tr></tbody></table>
+    </div></section>
+<section id="clinic-2" class="clinic-view" aria-label="North" hidden><div class="table-scroll" tabindex="0" role="region" aria-label="Month appointment counts">
+      <table><thead><tr><th scope="col">Month</th><th scope="col">Appointments</th>
+        <th scope="col">No-show rate</th><th scope="col">No-shows</th><th scope="col">Eligible</th>
+        <th scope="col">Cancelled</th></tr></thead><tbody><tr>
+                <th scope="row">Jan 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:96.10%"></i></span><span>74</span></div></td>
+                <td class="rate">14.5%</td>
+                <td>10</td><td>69</td><td>5</td>
+            </tr><tr>
+                <th scope="row">Feb 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>77</span></div></td>
+                <td class="rate">14.7%</td>
+                <td>10</td><td>68</td><td>9</td>
+            </tr><tr>
+                <th scope="row">Mar 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:80.52%"></i></span><span>62</span></div></td>
+                <td class="rate">22.4%</td>
+                <td>13</td><td>58</td><td>4</td>
+            </tr><tr>
+                <th scope="row">Apr 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:53.25%"></i></span><span>41</span></div></td>
+                <td class="rate">13.2%</td>
+                <td>5</td><td>38</td><td>3</td>
+            </tr><tr>
+                <th scope="row">May 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:58.44%"></i></span><span>45</span></div></td>
+                <td class="rate">23.8%</td>
+                <td>10</td><td>42</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Jun 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:67.53%"></i></span><span>52</span></div></td>
+                <td class="rate">14.3%</td>
+                <td>7</td><td>49</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Jul 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:55.84%"></i></span><span>43</span></div></td>
+                <td class="rate">8.1%</td>
+                <td>3</td><td>37</td><td>6</td>
+            </tr><tr>
+                <th scope="row">Aug 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:49.35%"></i></span><span>38</span></div></td>
+                <td class="rate">17.1%</td>
+                <td>6</td><td>35</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Sep 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:81.82%"></i></span><span>63</span></div></td>
+                <td class="rate">19.6%</td>
+                <td>11</td><td>56</td><td>7</td>
+            </tr><tr>
+                <th scope="row">Oct 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:62.34%"></i></span><span>48</span></div></td>
+                <td class="rate">22.2%</td>
+                <td>10</td><td>45</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Nov 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:68.83%"></i></span><span>53</span></div></td>
+                <td class="rate">8.7%</td>
+                <td>4</td><td>46</td><td>7</td>
+            </tr><tr>
+                <th scope="row">Dec 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:88.31%"></i></span><span>68</span></div></td>
+                <td class="rate">15.3%</td>
+                <td>9</td><td>59</td><td>9</td>
+            </tr></tbody></table>
+    </div></section>
+<section id="clinic-3" class="clinic-view" aria-label="South" hidden><div class="table-scroll" tabindex="0" role="region" aria-label="Month appointment counts">
+      <table><thead><tr><th scope="col">Month</th><th scope="col">Appointments</th>
+        <th scope="col">No-show rate</th><th scope="col">No-shows</th><th scope="col">Eligible</th>
+        <th scope="col">Cancelled</th></tr></thead><tbody><tr>
+                <th scope="row">Jan 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>45</span></div></td>
+                <td class="rate">17.5%</td>
+                <td>7</td><td>40</td><td>5</td>
+            </tr><tr>
+                <th scope="row">Feb 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:88.89%"></i></span><span>40</span></div></td>
+                <td class="rate">8.6%</td>
+                <td>3</td><td>35</td><td>5</td>
+            </tr><tr>
+                <th scope="row">Mar 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:80.00%"></i></span><span>36</span></div></td>
+                <td class="rate">12.1%</td>
+                <td>4</td><td>33</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Apr 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>45</span></div></td>
+                <td class="rate">12.5%</td>
+                <td>5</td><td>40</td><td>5</td>
+            </tr><tr>
+                <th scope="row">May 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:84.44%"></i></span><span>38</span></div></td>
+                <td class="rate">21.2%</td>
+                <td>7</td><td>33</td><td>5</td>
+            </tr><tr>
+                <th scope="row">Jun 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:73.33%"></i></span><span>33</span></div></td>
+                <td class="rate">10.0%</td>
+                <td>3</td><td>30</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Jul 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:60.00%"></i></span><span>27</span></div></td>
+                <td class="rate">24.0%</td>
+                <td>6</td><td>25</td><td>2</td>
+            </tr><tr>
+                <th scope="row">Aug 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:48.89%"></i></span><span>22</span></div></td>
+                <td class="rate">20.0%</td>
+                <td>4</td><td>20</td><td>2</td>
+            </tr><tr>
+                <th scope="row">Sep 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:77.78%"></i></span><span>35</span></div></td>
+                <td class="rate">18.2%</td>
+                <td>6</td><td>33</td><td>2</td>
+            </tr><tr>
+                <th scope="row">Oct 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:97.78%"></i></span><span>44</span></div></td>
+                <td class="rate">20.9%</td>
+                <td>9</td><td>43</td><td>1</td>
+            </tr><tr>
+                <th scope="row">Nov 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:88.89%"></i></span><span>40</span></div></td>
+                <td class="rate">18.9%</td>
+                <td>7</td><td>37</td><td>3</td>
+            </tr><tr>
+                <th scope="row">Dec 2025</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:91.11%"></i></span><span>41</span></div></td>
+                <td class="rate">12.1%</td>
+                <td>4</td><td>33</td><td>8</td>
+            </tr></tbody></table>
+    </div></section>
+    </section>
+
+    <section class="panel" aria-labelledby="lead-time-title">
+      <h2 id="lead-time-title">Booking lead time</h2>
+      <p>Days between booking and the scheduled visit.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Lead time appointment counts">
+      <table><thead><tr><th scope="col">Lead time</th><th scope="col">Appointments</th>
+        <th scope="col">No-show rate</th><th scope="col">No-shows</th><th scope="col">Eligible</th>
+        <th scope="col">Cancelled</th></tr></thead><tbody><tr>
+                <th scope="row">0-3 days</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:70.13%"></i></span><span>533</span></div></td>
+                <td class="rate">10.5%</td>
+                <td>52</td><td>494</td><td>39</td>
+            </tr><tr>
+                <th scope="row">4-7 days</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:72.24%"></i></span><span>549</span></div></td>
+                <td class="rate">10.4%</td>
+                <td>52</td><td>502</td><td>47</td>
+            </tr><tr>
+                <th scope="row">8-14 days</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:46.58%"></i></span><span>354</span></div></td>
+                <td class="rate">12.5%</td>
+                <td>41</td><td>327</td><td>27</td>
+            </tr><tr>
+                <th scope="row">15+ days</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>760</span></div></td>
+                <td class="rate">21.4%</td>
+                <td>148</td><td>692</td><td>68</td>
+            </tr></tbody></table>
+    </div>
+    </section>
+
+    <section class="panel" aria-labelledby="specialty-title">
+      <h2 id="specialty-title">Specialty</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Specialty appointment counts">
+      <table><thead><tr><th scope="col">Specialty</th><th scope="col">Appointments</th>
+        <th scope="col">No-show rate</th><th scope="col">No-shows</th><th scope="col">Eligible</th>
+        <th scope="col">Cancelled</th></tr></thead><tbody><tr>
+                <th scope="row">Dental</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:57.54%"></i></span><span>645</span></div></td>
+                <td class="rate">16.4%</td>
+                <td>97</td><td>592</td><td>53</td>
+            </tr><tr>
+                <th scope="row">General Practice</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:100.00%"></i></span><span>1,121</span></div></td>
+                <td class="rate">14.4%</td>
+                <td>148</td><td>1,029</td><td>92</td>
+            </tr><tr>
+                <th scope="row">Physical Therapy</th>
+                <td><div class="volume"><span class="bar" aria-hidden="true"><i style="width:38.36%"></i></span><span>430</span></div></td>
+                <td class="rate">12.2%</td>
+                <td>48</td><td>394</td><td>36</td>
+            </tr></tbody></table>
+    </div>
+    </section>
+
+    <p class="method-note">No-show rate equals missed appointments divided by attended and missed appointments. Cancelled appointments count toward volume. A dash indicates zero eligible appointments.</p>
+  </main>
+  <script>
+    const control = document.getElementById('clinic-control');
+    const filter = document.getElementById('clinic-filter');
+    const status = document.getElementById('clinic-status');
+    const clinicViews = document.querySelectorAll('.clinic-view');
+
+    if (clinicViews.length > 1) {
+      filter.addEventListener('change', () => {
+        clinicViews.forEach((view) => { view.hidden = view.id !== filter.value; });
+        status.textContent = 'Showing ' + filter.selectedOptions[0].textContent + '.';
+      });
+      control.hidden = false;
+    }
+  </script>
+</body>
+</html>
